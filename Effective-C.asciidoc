@@ -23,14 +23,14 @@ http://www.tcpschool.com/cpp/cpp_algorithm_functor
 보통 함수의 인수로 전달될 때 사용 
 
 vector<int> vc = {20, 40, 10, 30}; // vector 객체의 선언 및 초기화
- 
+  
 sort(vc.begin(), vc.end(), greater<int>());
 copy(vc.begin(), vc.end(), ostream_iterator<int>(cout, " "));
 cout << endl;
- 
+  
 sort(vc.begin(), vc.end(), less<int>());
 copy(vc.begin(), vc.end(), ostream_iterator<int>(cout, " "));
-
+ 
 
 sort의 greater, less
 ...등
@@ -39,14 +39,14 @@ sort의 greater, less
 
 단순한 상수를 쓸 때는 #define보다는 const 객체 혹은 enum을 쓸 것
 함수처럼 쓰이는 매크로를 만들려면 #define 매크로보다는 인라인 함수를 우선 생각해볼 것
-
+ 
 
 그렇다고 #include같은 필수 요소나 #ifdef/#ifndef 같은 컴파일 조정 기능을 쓰지 말자는 얘기가 아님
 #define으로 선언된 코드는 전처리기가 심볼이름은 지우고 상수만 남긴다. 
 
 #define ASPECT_RATIO 1.653
 const double ASPECT_RATIO = 1.653;
-
+ 
 
 define 코드는 오류가 나면 메시지에 1.653이라고만 남겨진다
 후자를 추천
@@ -54,7 +54,7 @@ define 코드는 오류가 나면 메시지에 1.653이라고만 남겨진다
 
 const char * const authorName = "Scott Meyers";
 const std::string authorName("Scott Meyers");
-
+ 
 
 전자의 경우 포인터와 포인터 대상 모두에 const를 선언해야 함을 의미
 그냥 string 객체를 쓰는 것이 대체로 나음
@@ -63,20 +63,16 @@ const std::string authorName("Scott Meyers");
 다음처럼 그냥 봐선 이해하기 힘든 상황이 나타남 
 
 #define CALL_WITH_MAX(a, b) f((a) > (b) ? (a) : (b))
-
+ 
 int a = 5, b = 0;
 CALL_WITH_MAX(++a, b); // a가 더 크므로 a > b 시점에서 a = 6이 되고, (a) : (b) 에서 a가 호출되면서 a = 7 이 됨. 즉 ++a 가 두 번 이뤄짐
 CALL_WITH_MAX(++a, b+10); // b가 더 크므로, a > b 시점에서 a = 6이 됨. (a) : (b)에서는 a가 호출되지 않아서 a = 6인 상태로 남음.
-
-
 인라인 함수 템플릿을 활용해 볼 것 
 
 template<typename T>
 inline void callWithMax(const T& a, const T& b) {
-	f(a > b ? a : b);
+    f(a > b ? a : b);
 }
-
-
 3. 낌새만 보이면 const를 들이대자
 const를 붙이면 컴파일러가 오류를 잡기 쉬워짐
 
@@ -91,63 +87,57 @@ const는 어떤 객체에도 붙을 수 있다
 
 class CTextBlock {
 public:
-	...
-	char& operator[] (std::size_t position) const {
-		return pText[position];
-	}
+    ...
+    char& operator[] (std::size_t position) const {
+        return pText[position];
+    }
  
 private:
-	char *pText;
+    char *pText;
 }
-
-
 다음처럼 호출 시 값이 const 임에도 값이 바뀜
 
 const CTextBlock cctb("Hello");
 char *pc = & cctb[0];
 *pc = 'J'; // cctb 는 "Jello"가 됨
-
-
 논리적 상수성
 위 비트수준 상수성을 보완하기 위한 방법
 방어처리를 mutable을 활용해 구현 
 
 class CTextBlock {
 public:
-	...
-	std::size_t length() const;
+    ...
+    std::size_t length() const;
 private:
-	char *pText;
-	mutable std::size_t textlength;
-	mutable bool lengthIsValid;
+    char *pText;
+    mutable std::size_t textlength;
+    mutable bool lengthIsValid;
 };
  
 std::size_t CTextBlock::length() const {
-	if(!lengthIsValid) {
-		textLength = std::strlen(pText);
-		lengthIsValid = true;
-	}
-	return textlength;
+    if(!lengthIsValid) {
+        textLength = std::strlen(pText);
+        lengthIsValid = true;
+    }
+    return textlength;
 }
-
-
 상수 멤버 및 비상수 멤버함수가 기능적으로 동일하게 구현되어 있다면, 코드 중복을 피하는 것이 좋다.
 이 때는 비상수 버전이 상수 버전을 호출해 사용하도록 구현할 것 
 
 class TextBlock {
 public:
-	...
-	const char& operator[] (std::size_t position) const {
-		...
-		return text[postion];
-	}
-	char& operator[] (std::size_t position) {
-		return const_cast<char&> (
-			static_cast<const TextBlock&>(*this)[position]
-			);
-	}
+    ...
+    const char& operator[] (std::size_t position) const {
+        ...
+        return text[postion];
+    }
+    char& operator[] (std::size_t position) {
+        return const_cast<char&> (
+            static_cast<const TextBlock&>(*this)[position]
+            );
+    }
 }
-
+ 
 
 코드 중복을 피하기 위해 형변환을 두 번이나 하고 있는 못생긴 코드지만, 위 기법 자체는 알아둘 것
 4. 객체를 사용하기 전에 반드시 초기화할 것
@@ -163,18 +153,18 @@ class ABEntry {
 public:
 ABEntry::ABEntry(const std::string& name, const std::string& address, const std::list<PhoneNumber>& phones);
 private:
-	std::string& name;
-	std::string& address;
-	std::list<PhoneNumber>& phones;
-	int numTimesConsulted;
+    std::string& name;
+    std::string& address;
+    std::list<PhoneNumber>& phones;
+    int numTimesConsulted;
 };
 ABEntry::ABEntry(const std::string& name, const std::string& address, const std::list<PhoneNumber>& phones) {
-	theName = name;
-	theAddress = address;
-	thePhones = phones;
-	numTimesConsulted = 0;
+    theName = name;
+    theAddress = address;
+    thePhones = phones;
+    numTimesConsulted = 0;
 }
-
+ 
 
 생성자에서 해당 변수들이 초기화되고 있는 것처럼 보이지만, 사실은 대입이다
 ABEntry() 생성자가 호출되기 전에, name, address, phones의 생성자가 이미 호출되어 초기화된 상태. numTimesConsulted도 초기화 여부를 보장 못함.
@@ -183,12 +173,12 @@ ABEntry() 생성자가 호출되기 전에, name, address, phones의 생성자�
 ABEntry::ABEntry(const std::string& name, const std::string& address, const std::list<PhoneNumber>& phones)
 :theName(name), theAddress(address), thePhones(phones), numTimesConsulted(0)
 {}
-
+ 
 
 결과는 동일
 그러나 이전의 대입의 경우, 그 전의 초기화 과정이 의미 없는 과정이었으나,
 위 멤버 초기화 리스트 사용 시에는, 인자가 초기화 과정에 인자로써 사용되며 대입과정은 없으므로 훨씬 효율적.
-
+ 
 
 비지역 정적 객체들의 초기화 순서 문제
 다음 코드 참조 
@@ -197,30 +187,30 @@ FileSystem 클래스
 
 class FileSystem {
 public:
-	...
-	std::size_t numDisks() const;
-	...
+    ...
+    std::size_t numDisks() const;
+    ...
 };
 extern FileSystem tfs;
-
+ 
 
 tfs는 외부 전역 변수를 가져와 초기화될 것
 Directory 클래스 : 위 FileSystem 클래스를 사용하는 입장
 
 class Directory {
 public:
-	Directory( params );
-	...
+    Directory( params );
+    ...
 };
  
 Directory::Directory( params ) {
-	...
-	std::size_t disks = tfs.numDisks();
+    ...
+    std::size_t disks = tfs.numDisks();
 }
 그리고 다음처럼 사용하려고 한다면 
 
 Directory tempDir( params );
-
+ 
 
 이 때에 tfs는 초기화 되어 있는 상태인가?
 알 수 없다.
@@ -233,22 +223,22 @@ Directory tempDir( params );
 
 class FileSystem { ... };
 FileSystem& tfs() {
-	static FileSystem fs;
-	return fs;
+    static FileSystem fs;
+    return fs;
 }
  
 class Directory { ... };
 Directory::Directory( params ) {
-	...
-
-	std::size_t disks = tfs().numDisks(); // tfs -> tfs()... Directory는 달라진게 거의 없다
+    ...
+ 
+    std::size_t disks = tfs().numDisks(); // tfs -> tfs()... Directory는 달라진게 거의 없다
 }
  
 Directory& tempDir() {
-	static Directory td;
-	return td;
+    static Directory td;
+    return td;
 }
-
+ 
 
 위처럼 기존에 비지역 정적 객체였던 tfs를 지역 정적 객체화 시켰다.
 기존과 용법이 거의 동일한 것은 함수는 기본적으로 extern이라서 "tfs", "tfs()"는 사용에 있어서는 다를게 없기 때문
@@ -256,30 +246,38 @@ Directory& tempDir() {
 개발자가 클래스 안에 직접 선언하지 않으면 컴파일러가 public, inline 형태의 기본적인 함수들을 생성
 만약 이렇다면 
 
+1
 class Empty { };
-
-
 이것과 마찬가지인 상태 
 
+1
+2
+3
+4
+5
+6
+7
+8
 class Empty {
 public :
-	Empty() {...}	// 기본 생성자
-	Empty(const Empty& rhs) {...}	// 복사 생성자
-	~Empty() {...}	// 소멸자
-	Empty& operator=(const Empty& rhs) { ...}// 복사 대입 연산자
+    Empty() {...}   // 기본 생성자
+    Empty(const Empty& rhs) {...}   // 복사 생성자
+    ~Empty() {...}  // 소멸자
+    Empty& operator=(const Empty& rhs) { ...}// 복사 대입 연산자
  
 };
-
-
 위 기본 함수들이 생성되는 조건은 다음과 같다 
-
-
+1
+2
+3
+4
+5
 Empty e1; // 기본 생성자, 소멸자
  
 Empty e2(e1); // 복사 생성자
  
 e2 = e1; // 복사 대입 연산자
-
+ 
 
 위와 같은 코드가 있다면, 컴파일러가 자동으로 각기 기본형의 함수를 만들어 놓는다.
 사용자가 정의해주지 않으면 각 함수들이 기본형으로 생성되는 이유
@@ -296,23 +294,42 @@ legal, reasonable 하지 않으면 컴파일러는 복사대입연산자(operato
 
 거부되는 예시 
 
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
 template<class T>
 class NamedObject {
 public:
     // 이 생성자의 인자 name은  이제 상수 타입의 name을 취하지 않습니다. nameValue가
-    // 비상수 string의 참조자가 되었기 때문입니다. 참조할 string을 가져야 하기 
+    // 비상수 string의 참조자가 되었기 때문입니다. 참조할 string을 가져야 하기
     // 때문에 char*는 없애 버렸습니다.
-	NamedObject(std::string& name, const T& value);
-	...
-								// "operator="가 선언되지 않았으므로, 자동 생성되길 기대
+    NamedObject(std::string& name, const T& value);
+    ...
+                                // "operator="가 선언되지 않았으므로, 자동 생성되길 기대
 private:
-	std::string& nameValue;		// 참조자 멤버
-	const T objectValue;		// 상수 멤버
+    std::string& nameValue;     // 참조자 멤버
+    const T objectValue;        // 상수 멤버
 };
-
-
 위 클래스를 다음과 같이 사용하는 상황이라면 
 
+1
+2
+3
+4
+5
+6
+7
+8
 std::string newDog("Persephone");
 std::string oldDog("Satch");
  
@@ -321,7 +338,7 @@ NamedObject<int> p(newDog, 2);
 NamedObject<int> s(oldDog, 36);
  
 p = s; // 복사대입연산자가 동작했을때, p에서 일어나야 할 일은?
-
+ 
 
 사용자의 의도는 다음 둘 중 하나일 것
 p.nameValue가 s.nameValue를 가리켜야 한다
@@ -342,12 +359,17 @@ p = s; 만 했지만, 실제로는 p' = s, p'' = s, p''' = s 의 영향을 미�
 객체가 유일하도록 클래스에서 복사를 막고 싶다면?
 다음과 같은 코드가 컴파일 되지 않도록 하고 싶다면? 
 
+1
+2
+3
+4
+5
 HomeForSale h1;
 HomeForSale h2;
- 
+  
 HomeForSale h3(h1); // h1을 h3로 복사하는 동작. 사용자가 정의하지 않아도, 기본 복사 생성자가 동작할 것
 h1 = h2;            // h2를 h1으로 복사하는 동작. 역시 사용자가 정의하지 않아도, 기본 복사 대입 연산자가 동작
-
+ 
 
 기본 복사 생성자, 기본 복사 대입 연산자가 동작하여 복사를 수행
 
@@ -363,14 +385,12 @@ private에 선언만 하고 정의하지 않는다
 class HomeForSale {
 public:
     ...
- 
+  
 private:
     ...
     HomeForSale(const HomeForSale&); // 선언만 있고, 동작에 필요한 구현부가 정의되어 있지 않음
     HomeForSale& operator=(const HomeForSale&);
 };
-
-
 private에 선언되어 있으므로, 밖에서 사용하려고 하면, 컴파일러 오류 발생
 멤버 함수나 프렌드 함수에서 사용하려고 하면, 링크 시점에 오류 발생
 그런데 링크 시점이 아니고 컴파일 시점에 오류가 발생하도록 할 수도 있다
@@ -381,19 +401,17 @@ class Uncopyable {
 protected:
     Uncopyable() { }    // 생성자, 소멸자는 허용
     ~Uncopyable() { }
- 
+  
 private:
     Uncopyable(const Uncopyable&);  // 복사 방지
     Uncopyable& operator= (const Uncopyable&);
 }
-
-
 복사를 막는 클래스를 파생 클래스에서 사용 
 
 class HomeForSale: private Uncopyable {
 ...
 };
-
+ 
 
 이제 HomeForSale 클래스에서는 복사 생성자, 복사 대입 연산자가 생성되지 않는다
 위 클래스와 동일한 용도의 클래스가 Boost에도 존재하므로, 그것을 사용해도 된다
@@ -421,12 +439,10 @@ public:
     virtual ~AMOV() = 0; // 순수 가상 소멸자 선언
 };
 AMOV::~AMOV() {}  // 정의하지 않으면 링크에러.
-
+ 
 class Example : public AMOV {
 };
-
-
-
+ 
 
 그러나...다음을 유의
 
@@ -437,7 +453,7 @@ class Example : public AMOV {
 주의사항
 std::string은 비가상 소멸자를 가지고 있으므로 이것의 파생 클래스를 만들지 말 것
 std 컨테이너 타입 (vector list set 등) 모두가 비가상 소멸자를 가짐
-
+ 
 
 8. 예외가 소멸자를 떠나지 못하도록 붙들어 놓자
 소멸자에서는 예외가 빠져나가면 안된다.
@@ -457,7 +473,7 @@ DBConn::~DBConn(void)
         std::abort();
     }
 }
-
+ 
 
 예외 때문에 어차피 프로그램 실행을 계속할 수 없는 상황이라면, 괜찮은 선택
 예외 삼키기 
@@ -469,7 +485,7 @@ DBConn::~DBConn(void)
         close 호출이 실패했다는 로그를 작성;
     }
 }
-
+ 
 
 대부분의 경우 좋은 선택이 아님
 무엇이 잘못됐는지 알려주는 정보가 묻히기 때문
@@ -480,12 +496,12 @@ DBConn::~DBConn(void)
 class DBConn {
 public:
     ...
-    
+     
     void close(void) {            // 사용자 호출을 배려해서 새로 만든 함수
         db.close();
         closed = true;
     }
-    
+     
     ~DBConn(void) {
         if (!closed)
             try {                // 사용자가 연결을 안 닫았으면
@@ -496,16 +512,14 @@ public:
                 ...                // 실패를 알린 후에 실행을 끝내거나 예외를 삼키기
             }
     }
-    
+     
 private:
     DBConn db;
     bool closed;
 };
-
-
 자원관리 클래스를 사용해볼 것
 이에 대해선 3장 참고
-
+ 
 
 9. 객체 생성 및 소멸 과정 중에는 절대로 가상 함수를 호출하지 말자
 생성자 혹은 소멸자 안에서 가상 함수를 호출하지 마세요. 가상 함수라고 해도, 지금 실행중인 생성자나 소멸자에 해당되는 클래스의 파생 클래스 쪽으로는 내려가지 않으니까요.
@@ -525,73 +539,68 @@ private:
 
 class Transaction {
 public:
-	explicit Transaction(const std::string& logInfo);
-	void logTransaction(const std::string& logInfo) const; // 비가상 함수 임에 주목
-	...
+    explicit Transaction(const std::string& logInfo);
+    void logTransaction(const std::string& logInfo) const; // 비가상 함수 임에 주목
+    ...
 };
-
+ 
 Transaction::Transaction(const std::string& logInfo) {
-	logTransactio(logInfo); // 비가상 함수 호출
+    logTransactio(logInfo); // 비가상 함수 호출
 }
-
+ 
 class BuyTransaction: public Transaction {
 public:
-	BuyTransaction( parameters ) :
-		Transaction(createLogString(parameters)) { // 로그 정보를 기본 클래스 생성자로 넘김
-			...
-		}
+    BuyTransaction( parameters ) :
+        Transaction(createLogString(parameters)) { // 로그 정보를 기본 클래스 생성자로 넘김
+            ...
+        }
 private:
-	static std::string createLogString( parameters );
+    static std::string createLogString( parameters );
 };
-
-
-
+ 
 
 10. 대입 연산자는 *this의 참조자를 반환하자
 대입 연산자는 좌변 인자에 대한 참조자를 반환하도록 구현되어 있다
 다음 코드는 우측 연관 연산으로 되어 있다
 
 x = (y = (z = 15)); // z 에 15가 대입되어 갱신
-
-
+ 
+ 
 x = (y = z); // y 에 갱신된 z가 대입되어 갱신
  
 x = y; // x 에 갱신된 y가 대입되어 갱신
-
+ 
 
 위와 같이 대입 연산이 이뤄지는 이유는, = 대입 연산자가 우변을 인자로 받아서 좌변의 참조자를 반환하도록 구현되어 있기 때문이다. 
 
 class Widget {
 public:
-	...
-	Widget& operator=(const Widget& rhs) { // return 타입이 현재 클래스의 참조자
-	...
-		return *this; // 좌변의 참조자
-	}
-	...
+    ...
+    Widget& operator=(const Widget& rhs) { // return 타입이 현재 클래스의 참조자
+    ...
+        return *this; // 좌변의 참조자
+    }
+    ...
 };
-
-
 이 규약은 오랜 관례이며, 모든 기본 타입과 모든 표준 라이브러리가 지키고 있다.
 이 규약은 단순한 대입연산자 뿐만 아니라 모든 형태의 대입 연산자에서 지켜져야 한다
 다른 형태의 대입 연산자 
 
 class Widget {
 public:
-	...
-
-	Widget& operator+=(const Widget& rhs) { // +=, -=, *= ... 등에도 동일한 규약 적용
-	...
-
-		return *this; // 좌변의 참조자
-	}
-
-	Widget& operator=(int rhs) { // 매개 변수 타입이 다르더라도 규약 적용
-	...
-
-		return *this; // 좌변의 참조자
-	}
-	...
+    ...
+ 
+    Widget& operator+=(const Widget& rhs) { // +=, -=, *= ... 등에도 동일한 규약 적용
+    ...
+ 
+        return *this; // 좌변의 참조자
+    }
+ 
+    Widget& operator=(int rhs) { // 매개 변수 타입이 다르더라도 규약 적용
+    ...
+ 
+        return *this; // 좌변의 참조자
+    }
+    ...
 };
-
-
+ 
