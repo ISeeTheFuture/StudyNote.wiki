@@ -511,7 +511,145 @@ public:
   | int numerator, denominator;
   | };</pre></td></tr></table><ul><li>denominator가 0이 되지 못하도록 막았다</li></ul></li></ul></li><li><p>기존의 클래스 상속 계통망(inheritance graph)에 맞출 것인가?</p><ul><li><p>이미 있는 클래스로부터 상속시킨다고 하면, 당연히 해당 부모 클래스에 의해 제약을 받게 됨</p><ul><li><p>특히 멤버 함수의 가상, 비가상 여부는 가장 큰 요인</p></li></ul></li><li><p>반대로 해당 클래스를 부모 클래스로써 다른 클래스에 상속 시킬 목적으로 설계한다면, 어떤 함수를 가상화 할지도 중요한 결정 요인</p></li></ul></li><li><p>어떤 종류의 타입 변환을 허용할 것인가?</p><ul><li><p>암시적(implicitly) 변환을 허용?</p><ul><li><p>operator T2 와 같은 함수를 따로 준비하던가, 비명시 호출 생성자를 T2의 멤버로 만들어야 함</p></li></ul></li><li><p>명시적(explicit) 타입 변환만 허용?</p><ul><li><p>해당 변환을 맡는 별도 이름의 함수를 만들되 타입 변환 연산자 ( 인자 하나로 호출되는 ) 혹은 비명시호출 생성자는 만들지 말아야 함</p></li></ul></li></ul></li><li><p>어떤 연산자와 함수를 두어야 의미가 있을까?</p><ul><li>클래스 멤버 함수의 목적이 여기서 결정</li></ul></li><li><p>표준 함수들 중 어떤 것을 허용하지 말 것인가?</p></li><li><p>새로운 타입의 멤버에 대한 접근권한을 어느 쪽에 줄 것인가?</p><ul><li>어떤 클래스 멤버를 public, protected, private 영역에 둘 것인가를 결정</li><li>또한 프렌드 함수 및 클래스, 중첩 클래스에 대한 결정에도 영향</li></ul></li><li><p>'선언되지 않은 인터페이스'로 무엇을 둘 것인가?</p><ul><li><p>새로 만들 타입이 제공할 보장이 어떤 종류인지</p></li><li><p>보장하겠다고 선택할 수 있는 후보</p><ul><li><p>수행 성능 및 예외 안전성, 자원 사용</p></li></ul></li><li>보장을 결정하면 그에 맞는 제약도 같이 결정된다</li></ul></li><li><p>새로 만드는 타입이 얼마나 일반적인가?</p><ul><li><span>단순히 다른 클래스 하나가 아니라 동일 계열의 타입군 전체를 정의해야 하는 상황이라면,<br /></span>=&gt; 새로운 클래스가 아닌 새로운 클래스 템플릿을 정의해야 한다.</li></ul></li><li><p>정말로 꼭 필요한 타입인가?</p><ul><li>단순히 비멤버 함수를 새롭게 정의하거나, 템플릿을 몇 개 더 정의해서 해결된다면<br />=&gt; 굳이 새 클래스를 정의할 필요는 없다</li></ul></li></ul><h1>20. '값에 의한 전달'보다는 '상수객체 참조자에 의한 전달' 방식을 택하는 편이 대개 낫다</h1><h3>'값에 의한 전달'보다는 '상수 객체 참조자에 의한 전달'을 선호합시다. 대체적으로 효율적일 뿐만 아니라 복사손실 문제까지 막아 줍니다.</h3><ul><li><p>c++은 기본적으로 c에서부터 pass-by-value 방식 사용</p><ul><li><p>이로 인해 매개변수는 인자의 사본을 통해 초기화되며, 함수를 호출한 쪽은 그 함수가 반환한 값의 사본을 돌려받음</p></li><li><p>그리고 이 사본을 만들어내는 곳이 복사 생성자</p><ul><li><p>여기서 고비용이 발생할 수 있음</p></li></ul></li></ul></li><li><p>따라서 다음처럼 상수 객체에 대한 참조자 전달 방식을 추천 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="0c25f338-f036-4fff-a8aa-2816202af562" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>bool validateStudent(const Student&amp; s);</pre></td></tr></table><p> </p><ul><li>복사 손실 문제 사라짐</li><li>인자는 const이므로 변화로부터 안전</li></ul></li></ul><h3>단, 기본제공 타입 및 STL 반복자, 그리고 함수 객체 타입은 '값에 의한 전달'이 더 적절</h3>
   | <p>&nbsp;</p>
+        <p>&nbsp;</p>         <h1>21. 함수에서 객체를 반환해야 할 경우에 참조자를 반환하려고 들지 말자</h1><h3>지역 스택 객체에 대한 포인터나 참조자를 반환하는 일, 혹은 힙에 할당된 객체에 대한 참조자를 반환하는 일, 또는 지역 정적 객체에 대한 포인터나 참조자를 반환하는 일은 그런 객체가 두 개 이상 필요해질 가능성이 있다면 절대로 하지 마세요.</h3><ul style="list-style-type: square;"><li>지역 스택 객체에 대한 포인터나 참조자를 반환하는 일을 하지 말 것<ul style="list-style-type: square;"><li>함수 내에서 생성된 지역 객체는 함수가 종료되자 마자 사라지기 때문</li></ul></li><li>혹은 힙에 할당된 객체에 대한 참조자를 반환하는 일을 하지 말 것<ul style="list-style-type: square;"><li>그러면 delete의 책임이 모호해진다</li></ul></li><li>또는 지역 정적 객체에 대한 포인터나 참조자를 반환하는 일을 하지 말 것<ul style="list-style-type: square;"><li>그러면 스레드 안정성 문제가 생기며 반환 식이 의도와 다르게 동작하는 경우가 생길 수 있다</li></ul></li><li>반환값이 복사된다는 것에 너무 거부감을 가질 필요는 없다<ul style="list-style-type: square;"><li>c++ 컴파일러가 최적화 해 줄테니 믿어보자</li><li>......왠지 여태껏 해왔던 것과는 조금 다른 뉘앙스같은데</li></ul></li></ul><p> </p><h1>22. 데이터 멤버가 선언될 곳은 private 영역임을 명심하자</h1><h3>데이터 멤버는 private 멤버로 선언합시다.</h3><ul style="list-style-type: square;"><li>이를 통해 클래스 제작자는 문법적으로 일관성 있는 데이터 접근 통로를 제공할 수 있고,<ul style="list-style-type: square;"><li>접근 방법은 모두 함수로 말들 것이므로</li></ul></li><li>필요에 따라서는 세밀한 접근 제어도 가능하며,<ul style="list-style-type: square;"><li>접근 방법이 함수로 제한되므로, 접근 불가, 읽기 전용, 읽기 쓰기 모두 허용 등을 모두 직접 구현할 수 있으므로</li></ul></li><li>클래스의 불변속성을 강화할 수 있을 뿐 아니라,<ul style="list-style-type: square;"><li>private 데이터 멤버로 선언해야만 캡슐화가 된다</li></ul></li><li>내부 구현의 융통성도 발휘할 수 있습니다.</li></ul><p> </p><h1>23. 멤버 함수보다는 비멤버 비프렌드 함수와 더 가까워지자</h1><h3>멤버 함수보다는 비멤버 비프렌드 함수를 자주 쓰도록 합시다. 캡슐화 정도가 높아지고, 패키징 유연성도 커지며, 기능적인 확장성도 늘어납니다.</h3><ul><li><p>캡슐화 정도가 높아진다</p><ul><li>비멤버 비프렌드 함수는 private 데이터 멤버에 접근하는 함수의 수를 늘리지 않기 때문</li></ul></li><li><p>패키징 유연성도 커진다</p><ul><li>반드시 사용해야 하는 핵심 기능들을 멤버함수로 만들어 하나의 헤더에 선언해 두고,</li><li>나머지 부가기능들을 동일 네임스페이스 내의 다른 헤더에 기능 별로 분류하여 비멤버 비프렌드 함수로 선언해 두면</li><li>=&gt; 사용자는 필수 헤더와 사용하고자 하는 기능이 포함된 헤더만 include하여 라이브러리를 사용할 수 있다</li></ul></li><li><p>기능적인 확장성도 늘어납니다.</p><ul><li>사용자가 기능 확장을 원하는 클래스와 동일한 네임스페이스 안에 편의를 위한 비멤버 비프렌드 함수를 추가로 정의해 넣을 수 있다</li></ul></li><li><p>예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="305db70c-27ab-404f-94a6-744b956909ee" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Example {
+public:
+    void doA() {}
+    void doB() {}
+    void doC() {}
+    void doAll() {  // 이렇게 두지 말고
+        doA();
+        doB();
+        doC();
+    }
+};
+void doAll(Example &amp;ex) {  // 이렇게 밖으로
+    ex.doA();
+    ex.doB();
+    ex.doC();
+}</pre></td></tr></table></li></ul><h1>24. 타입 변환이 모든 매개변수에 대해 적용되어야 한다면 비멤버 함수를 선언하자</h1><h3>어떤 함수에 들어가는 모든 매개변수(this 포인터가 가리키는 객체도 포함해서)에 대해 타입 변환을 해 줄 필요가 있다면, 그 함수는 비멤버이어야 합니다.</h3><ul><li><p>예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="f4b0ae02-0107-45d5-afb7-4165b1d670ab" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Rational { ... };        // 정수형을 암시적으로 유리수로 변환. operator*이 없는 상태
+ 
+const Rational operator*(const Rational&amp; lhs, const Rational&amp; rhs) // 비멤버 함수
+{
+    return Rational(lhs.numerator() * rhs.numerator(),
+                lhs.denominator() * rhs.denominator());
+}
+ 
+Rational oneFourth(1, 4);
+Rational result;
+ 
+result = oneFourth * 2;        // 이 경우 멤버함수여도 자동 형변환
+result = 2 * oneFourth;        // 비멤버 함수일때만 자동 형변환</pre></td></tr></table></li></ul><h1>25. 예외를 던지지 않는 swap에 대한 지원도 생각해 보자</h1><p>템플릿에 대한 내용이 있으므로, 템플릿 관련 내용을 따로 알아볼 것</p><ul style="list-style-type: square;"><li>기본 개념 : <a href="https://blockdmask.tistory.com/43">https://blockdmask.tistory.com/43</a></li><li>템플릿과 오버로드 : <a href="http://egloos.zum.com/sweeper/v/2998778">http://egloos.zum.com/sweeper/v/2998778</a></li></ul><h3>std::swap이 여러분의 타입에 대해 느리게 동작할 여지가 있다면 swap 멤버 함수를 제공합시다. 이 멤버 swap은 예외를 던지지 않도록 만듭시다.</h3><ul><li><p>예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="96dc80c1-2016-4b4f-97ab-87b06022a67f" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Widget {
+public:
+    ...
+    void swap(Widget&amp; other) {
+        using std::swap;            // std::swap을 이 함수 안으로 끌어올 수 있도록 만드는 문장
+        
+        swap(pImpl, other.pImpl);    // Widget을 맞바꾸기 위해, 각 Widget의 pImpl 포인터를 맞바꾼다
+    }
+    ...
+private:
+    WidgetImpl *pImpl;        // 실제 Widget을 구현한 클래스의 포인터
+};</pre></td></tr></table><h3>+ 사용자 입장에서 swap을 호출할 때는, std::swap에 대한 using 선언을 넣어 준 후에 네임스페이스 한정 없이 swap을 호출합시다.</h3></li></ul><h3>멤버 swap을 제공했으면, 이 멤버를 호출하는 비멤버 swap(동일 네임스페이스)도 제공합니다. 클래스(템플릿이 아닌)에 대해서는, std::swap도 특수화해 둡시다.</h3><ul><li><p>예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="d2f54be0-c0e1-49b7-8f42-969630e4ebc3" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>// Widget클래스가 템플릿이 아닌 경우에만 std::swap을 특수화 할 것
+// 왜냐하면 C++에서 함수의 부분 특수화를 지원하지 않기 때문
+namespace std {
+    template&lt;&gt;            // std::swap의 특수화 버전
+    void swap&lt;Widget>(Widget&amp; a, Widget&amp; b)
+    {
+        a.swap(b);        // Widget을 맞바꾸기 위해,
+    }                    // swap 멤버 함수를 호출합니다.
+}
+ 
+ 
 
+// Widget클래스가 클래스 템플릿인 경우
+// std 네임 스페이스에는 어떤 것이라도 새로 '추가'할 수 없기 때문에 다음처럼 해야 함
+namespace WidgetStuff {
+    template &lt;typename T>
+    class Widget { ... };
+    ...
+    template &lt;typename T>
+    void swap(Widget&lt;T>&amp; a, Widget&lt;T>&amp; b)
+    {
+        a.swap(b);
+    }
+}
+
+</pre></td></tr></table><h3>+<span style="color: rgb(0,0,0);">사용자 정의 타입에 대한 std 템플릿을 완전 특수화하는 것은 가능합니다. 그러나 std에 어떤 것이라도 새로 '추가'하려고 들지는 마십시오</span></h3></li></ul><h1>26. 변수 정의는 늦출 수 있는 데까지 늦추는 근성을 발휘하자</h1><h3>변수 정의는 늦출 수 있을 때까지 늦춥시다. 프로그램이 더 깔끔해지며 효율도 좋아집니다.</h3><ul><li><p>예시 코드 </p><ul><li><pre>&quot;encrypted&quot; 변수를 너무 일찍 정의해 버렸다</pre><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="4036c0fe-551e-4896-8186-e8e64425500c" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>std::string encryptPassword(const std::string&amp; password)
+{
+    using namespace std;
+    
+    string encrypted;
+    
+    if (password.length() &lt; MinimumPasswordLength) {
+        throw logic_error("Password is too short");
+    }
+    ...                    // 주어진 비밀번호를 암호화하여 encrypted
+                        // 변수에 넣는 데 필요한 일들을 여기서 합니다.
+    return encrypted;
+}
+ 
+// 이 경우 비밀번호의 길이가 짧아 예외를 던지게 되면
+// 쓸데없이 string을 생성 &amp; 파괴 하게 됩니다.</pre></td></tr></table></li><li><p>encrypted 정의는 미뤘으나, 아직 비효율적</p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="be3ee6d5-1a40-4a21-83ae-5ec5d0f27827" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>std::string encryptPassword(const std::string&amp; password)
+{
+    ...                        // 길이를 점검하는 부분은 똑같으므로 생략
+    
+    std::string encrypted;    // 기본 생성자에 의해 만들어지는 encrypted
+    encrypted = password;    // encrypted에 password를 대입
+    
+    encrypt(encrypted);
+    return encrypted;
+}
+ 
+// 이 경우 불필요한 기본 생성자가 호출</pre></td></tr></table></li><li><p>모범 답안</p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="abe7657e-cdfe-46ed-b0ed-2bf463371071" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>std::string encryptPassword(const std::string&amp; password)
+{
+    ...                                    // 길이를 점검
+    
+    std::string encrypted(password);    // 변수를 정의함과 동시에 초기화
+                                        // 이때 복사 생성자가 쓰임
+    encrypt(encrypted);
+    return encrypted;
+}
+ 
+ 
+
+</pre></td></tr></table></li><li><p>루프에 대해서는 어떻게?</p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="692dfa31-bd63-42e6-a55c-32d490672491" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>// A 방법: 루프 바깥쪽에 정의
+Widget w;
+for (int i = 0; i &lt; n; ++i) {
+    w = i에 따라 달라지는 값;
+    ...
+}
+ 
+// B 방법: 루프 안쪽에 정의
+for (int i = 0; i &lt; n; ++i) {
+    Widget w(i에 따라 달라지는 값);
+    ...
+}</pre></td></tr></table><p> </p><ul><li><p>A 방법: 생성자 1번 + 소멸자 1번 + 대입 n번</p><ul><li><p>대입에 들어가는 비용이 생성자-소멸자 쌍보다 적게 나오는 경우에는 A 방법이 효율이 좋음</p></li><li><p>프로그램의 이해도와 유지보수성이 역으로 안 좋아질 수도 있음</p></li></ul></li><li><p>B 방법: 생성자 n번 + 소멸자 n번</p><ul><li><p>전체 코드에서 수행 성능에 민감한 부분을 건드리는 중이 아니라면 B로 갈 것</p></li></ul></li></ul></li></ul></li></ul><h1>27. 캐스팅은 절약, 또 절약! 잊지 말자</h1><h3>다른 방법이 가능하다면 캐스팅은 피하십시오. 특히 수행 성능에 민감한 코드에서 dynamic_cast는 몇 번이고 다시 생각하십시오. 설계 중에 캐스팅이 필요해졌다면, 캐스팅을 쓰지 않는 다른 방법을 시도해 보십시오.</h3><ul><li><p>캐스팅 스타일</p><ul><li>c<ul><li><p>(T) 표현식 &lt;=&gt; T(표현식)</p></li></ul></li><li>c++<ul><li>const_cast, dynamic_cast, reinterpret_cast, static_cast</li></ul></li></ul></li><li>캐스팅은 공짜가 아니다<ul><li>특히 dynamic_cast는 굉장히 느리다</li><li>c보단 c++ 스타일의 캐스팅이 낫다<ul><li>발견하기 쉽고, 의도한 설계가 쉽게 드러난다</li></ul></li></ul></li></ul><h1>28. 내부에서 사용하는 객체에 대한 &quot;핸들&quot;을 반환하는 코드는 되도록 피하자</h1><h3>어떤 객체의 내부요소에 대한 핸들(참조자, 포인터, 반복자)을 반환하는 것은 되도록 피하세요. 캡슐화 정도를 높이고, 상수 멤버 함수가 객체의 상수성을 유지한 채로 동작할 수 있도록 하며, 무효참조 핸들이 생기는 경우를 최소화할 수 있습니다.</h3><ul><li><p>유의할 점</p><ul><li><p>클래스 데이터 멤버를 숨기더라도 그 멤버의 참조자를 반환하는 함수들의 최대 접근도에 따라 캡슐화 정도가 결정된다</p></li><li><p>어떤 객체에서 호출한 상수 멤버 함수의 참조자 반환 값의 실제 데이터가 그 객체의 바깥에 저장되어 있다면,</p><ul><li><p>이 함수의 호출부에서 그 데이터의 수정이 가능</p></li></ul></li><li><p>이는 참조자 뿐만 아니라 포인터나 반복자에도 해당하는 얘기</p></li></ul></li><li><p>무효참조 핸들?</p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="0ee5e57d-a641-4098-9942-dc67bfc59568" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Rectangle {
+public:
+    ...
+    // 객체 내부의 핸들(참조자)을 반환
+    const Point&amp; upperLeft(void) const { return pData->ulhc; }
+    const Point&amp; lowerRight(void) const { return pData->lrhc; }
+    ...
+};
+ 
+class GUIObject { ... };
+ 
+const Rectangle boundingBox(const GUIObject&amp; obj); // Rectangle 객체를 값으로 반환
+ 
+GUIObject *pgo; // pgo를 써서 임의의 GUIObject를 가리킴
+
+
+...
+
+// pgo가 가리키는 GUIObject의 사각 테두리 영역으로부터 좌측 상단 꼭짓점의 포인터를 얻는다
+const Point *pUpperLeft =
+    &amp;(boundingBox(*pgo).upperLeft());
+    
+// 바로 위의 문장이 끝날 때,
+// pUpperLeft포인터가 가리키는 Point객체는 boundingBox함수의 반환값인 임시 Rectangle객체가 소멸되면서 함께 소멸되어 버린다!
+
+</pre></td></tr></table></li></ul><h1>29. 예외 안전성이 확보되는 그날 위해 싸우고 또 싸우자!</h1><h3>예외 안전성을 갖춘 함수는 실행 중 예외가 발생되더라도 자원을 누출시키지 않으며 자료구조를 더럽힌 채로 내버려 두지 않습니다. 이런 함수들이 제공할 수 있는 예외 안전성 보장은 기본적인 보장, 강력한 보장, 예외 금지 보장이 있습니다.</h3><ul><li><p>예외 안정성</p><ul><li><span style="color: rgb(32,31,32);">기본적인 보장(basic guarantee)</span><ul><li><span style="color: rgb(32,31,32);">함수 동작 중에 예외가 발생하면, 실행 중인 프로그램에 관련된 모든 것들을 유효한 상태로 유지하겠다는 보장</span></li><li><span style="color: rgb(32,31,32);">모든 객체의 상태는 내부적으로 일관성을 유지하고 있다</span></li><li><span style="color: rgb(32,31,32);">그러나 객체 각각의 상태가 일관성이 유지될 뿐이지, 프로그램 전체의 논리나 상태가 일관성을 유지하는 것을 보장하진 않음</span></li></ul></li><li><span style="color: rgb(32,31,32);">강력한 보장(strong guarantee)</span><ul><li><span style="color: rgb(32,31,32);">함수 동작 중에 예외가 발생하면, 프로그램의 상태를 절대로 변경하지 않겠다는 보장</span></li><li><span style="color: rgb(32,31,32);">즉, 함수의 동작이 원자적(atomic)</span></li></ul></li><li><span style="color: rgb(32,31,32);">예외불가 보장(nothrow guarantee)</span><ul><li><span style="color: rgb(32,31,32);">예외를 절대로 던지지 않겠다는 보장</span></li></ul></li></ul></li><li><span style="color: rgb(32,31,32);">예외 안정성을 갖춘 함수는 위 3가지 보장 중 하나를 반드시 제공해야한다.</span><ul><li><span style="color: rgb(32,31,32);">현실적으로 예외불가 보장은 쉽지 않으므로, 기본적인 보장과 강력한 보장중 한 가지를 제공<br /></span></li></ul></li></ul><h1>30. 인라인 함수는 미주알고주알 따져서 이해해 두자</h1><h3>함수 인라인은 작고, 자주 호출되는 함수에 대해서만 하는 것으로 묶어둡시다. 이렇게 하면 디버깅 및 라이브러리이 바이너리 업그레이드가 용이해지고, 자칫 생길 수 있는 코드 부풀림 현상이 최소화되며, 프로그램의 속력이 더 빨라질 수 있는 여지가 최고로 많아집니다.</h3><ul><li><p>인라인 함수</p><ul><li><p>장점</p><ul><li>함수처럼 보이고</li><li>매크로보다 안전</li><li>함수 호출 오버헤드가 없으며</li><li>컴파일러가 문맥별 최적화하기에 용이</li></ul></li><li>단점<ul><li><p>obj의 크기가 커짐</p><ul><li><p>프로그램의 크기가 커지고</p></li><li><p>페이징 횟수가 늘어나고</p></li><li><p>캐시 적중률이 감소할 것</p></li></ul></li></ul></li></ul></li><li>생성자와 소멸자는 인라인으로 만들기에 그리 좋지 않은 함수<ul><li>생성자나 소멸자 내에는 부모 클래스의 생성자나 소멸자, 그리고 멤버 객체들의 생성자나 소멸자를 호출하는 코드가 포함되기 때문<ul><li>따라서 생성자와 소멸자는 크기가 클 가능성이 높다</li></ul></li></ul></li></ul><p> </p>
+        <p>&nbsp;</p>
 <!--EndFragment-->
 </body>
 </html>
