@@ -649,7 +649,418 @@ const Point *pUpperLeft =
 // pUpperLeft포인터가 가리키는 Point객체는 boundingBox함수의 반환값인 임시 Rectangle객체가 소멸되면서 함께 소멸되어 버린다!
 
 </pre></td></tr></table></li></ul><h1>29. 예외 안전성이 확보되는 그날 위해 싸우고 또 싸우자!</h1><h3>예외 안전성을 갖춘 함수는 실행 중 예외가 발생되더라도 자원을 누출시키지 않으며 자료구조를 더럽힌 채로 내버려 두지 않습니다. 이런 함수들이 제공할 수 있는 예외 안전성 보장은 기본적인 보장, 강력한 보장, 예외 금지 보장이 있습니다.</h3><ul><li><p>예외 안정성</p><ul><li><span style="color: rgb(32,31,32);">기본적인 보장(basic guarantee)</span><ul><li><span style="color: rgb(32,31,32);">함수 동작 중에 예외가 발생하면, 실행 중인 프로그램에 관련된 모든 것들을 유효한 상태로 유지하겠다는 보장</span></li><li><span style="color: rgb(32,31,32);">모든 객체의 상태는 내부적으로 일관성을 유지하고 있다</span></li><li><span style="color: rgb(32,31,32);">그러나 객체 각각의 상태가 일관성이 유지될 뿐이지, 프로그램 전체의 논리나 상태가 일관성을 유지하는 것을 보장하진 않음</span></li></ul></li><li><span style="color: rgb(32,31,32);">강력한 보장(strong guarantee)</span><ul><li><span style="color: rgb(32,31,32);">함수 동작 중에 예외가 발생하면, 프로그램의 상태를 절대로 변경하지 않겠다는 보장</span></li><li><span style="color: rgb(32,31,32);">즉, 함수의 동작이 원자적(atomic)</span></li></ul></li><li><span style="color: rgb(32,31,32);">예외불가 보장(nothrow guarantee)</span><ul><li><span style="color: rgb(32,31,32);">예외를 절대로 던지지 않겠다는 보장</span></li></ul></li></ul></li><li><span style="color: rgb(32,31,32);">예외 안정성을 갖춘 함수는 위 3가지 보장 중 하나를 반드시 제공해야한다.</span><ul><li><span style="color: rgb(32,31,32);">현실적으로 예외불가 보장은 쉽지 않으므로, 기본적인 보장과 강력한 보장중 한 가지를 제공<br /></span></li></ul></li></ul><h1>30. 인라인 함수는 미주알고주알 따져서 이해해 두자</h1><h3>함수 인라인은 작고, 자주 호출되는 함수에 대해서만 하는 것으로 묶어둡시다. 이렇게 하면 디버깅 및 라이브러리이 바이너리 업그레이드가 용이해지고, 자칫 생길 수 있는 코드 부풀림 현상이 최소화되며, 프로그램의 속력이 더 빨라질 수 있는 여지가 최고로 많아집니다.</h3><ul><li><p>인라인 함수</p><ul><li><p>장점</p><ul><li>함수처럼 보이고</li><li>매크로보다 안전</li><li>함수 호출 오버헤드가 없으며</li><li>컴파일러가 문맥별 최적화하기에 용이</li></ul></li><li>단점<ul><li><p>obj의 크기가 커짐</p><ul><li><p>프로그램의 크기가 커지고</p></li><li><p>페이징 횟수가 늘어나고</p></li><li><p>캐시 적중률이 감소할 것</p></li></ul></li></ul></li></ul></li><li>생성자와 소멸자는 인라인으로 만들기에 그리 좋지 않은 함수<ul><li>생성자나 소멸자 내에는 부모 클래스의 생성자나 소멸자, 그리고 멤버 객체들의 생성자나 소멸자를 호출하는 코드가 포함되기 때문<ul><li>따라서 생성자와 소멸자는 크기가 클 가능성이 높다</li></ul></li></ul></li></ul><p> </p>
-        <p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>         <h1>31. 파일 사이의 컴파일 의존성을 최대로 줄이자</h1><h3>컴파일 의존성을 최소화하는 작업의 배경이 되는 가장 기본적인 아이디어는 '정의' 대신에 '선언'에 의존하게 만들자는 것입니다. 이 아이디어에 기반한 두 가지 접근 방법은 핸들 클래스와 인터페이스 클래스입니다.</h3><ul><li>객체 참조자 및 포인터로 충분한 경우에는 객체를 직접 쓰지 말 것<ul><li>어떤 타입에 대한 참조자 및 포인터를 선언할 때는 그 타입의 선언부만 필요</li><li>반면 어떤 타입의 객체를 정의할 때는 그 타입의 정의가 준비되어 있어야 함</li></ul></li><li>가능한 클래스 정의 대신 클래스 선언에 최대한 의존하도록 만들 것<ul><li>어떤 클래스를 사용하는 함수를 선언할 때는 그 클래스의 정의를 가져오지 않아도 된다</li><li>심지어 그 클래스 객체를 값으로 전달하거나 반환하더라도 클래스 정의가 필요 없다</li></ul></li><li>선언부와 정의부에 대해 별도의 헤더 파일을 제공하자<ul><li>&quot;클래스를 둘로 쪼개자&quot;라는 지침을 따르려면 헤더 파일이 짝으로 있어야 한다<ul><li>선언부를 위한 헤더 파일 &amp; 하나는 정의부를 위한 헤더 파일</li><li>위 두 파일은 관리도 짝 단위로 해야 합니다.<ul><li>양쪽이 항상 똑같이 바뀌어야 한다는 거죠.</li><li>따라서 라이브러리 사용자 쪽에서는 전방 선언 대신에 선언부 헤더 파일을 항상 #include해야 할 것이고,</li><li>라이브러리 제작자 쪽에서는 헤더 파일 두 개를 짝지어 제공하는 일을 잊으면 안된다</li></ul></li></ul></li></ul></li></ul><p> </p><h1>32. public 상속 모형은 반드시 &quot;is-a(...는 ...의 일종이다)&quot;를 따르도록 만들자</h1><h3>public 상속의 의미는 &quot;is-a(...는 ...의 일종)&quot;입니다. 기본 클래스에 적용되는 모든 것들이 파생 클래스에 그대로 적용되어야 합니다. 왜냐하면 모든 파생 클래스 객체는 기본 클래스 객체의 일종이기 때문입니다.</h3><ul><li>왜냐하면 모든 파생 클래스 객체는 기본 클래스 객체의 일종이기 때문입니다<ul><li>기본 클래스의 모든 속성이 파생 클래스에 적용된다는 뜻</li></ul></li><li>다음은 말이 안된다. 코드도 마찬가지<ul><li>Bird를 상속한 날 수 없는 펭귄?</li><li>Rectangle을 상속한 Square?</li></ul></li></ul><h1>33. 상속된 이름을 숨기는 일은 피하자</h1><h3>파생 클래스의 이름은 기본 클래스의 이름을 가립니다. public 상속에서는 이런 이름 가림 현상은 바람직하지 않습니다.</h3><ul><li><p>파생 클래스의 유효 범위(scope)가 기본 클래스 스코프 내에 중첩되어 있으므로, 이름이 같을 때 문제가 발생</p><ul><li>이름 가리기는 함수의 매개변수 타입이 다르건, 가상 함수 건 상관없기 때문</li></ul></li></ul><h3>가려진 이름을 다시 볼 수 있게 하는 방법으로, using 선언 혹은 전달 함수를 쓸 수 있습니다.</h3><ul><li><p>using 선언 예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="4f6eb5d6-cbfc-4a10-9f7e-db16fdaa7b38" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Base {
+--
+  | private:
+  | int x;
+  |  
+  | public:
+  | virtual void mf1(void) = 0;
+  | virtual void mf1(int);
+  | virtual void mf2(void);
+  | void mf3(void);
+  | void mf3(double);
+  | ...
+  | };
+  |  
+  | class Derived: public Base {
+  | public:
+  | using Base::mf1;    // Base에 있는 것들 중 mf1과 mf3을 이름으로 가린 것들을 Derived의 유효범위에서 볼 수 있도록 만든다 (+ public 멤버로 만든다)
+  | using Base::mf3;
+  | virtual void mf1(void);
+  | void mf3(void);
+  | void mf4(void);
+  | ...
+  | };</pre></td></tr></table></li><li><p>전달 함수 예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="03f57c2a-f869-4df6-8f94-8fbe26b6329d" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Base {
+  | public:
+  | virtual void mf1(void) = 0;
+  | virtual void mf1(int);
+  | ...
+  | };
+  |  
+  | class Derived: public Base {
+  | public:
+  | virtual void mf1(void) {    // 전달 함수, 암시적으로..인라인 함수
+  | Base::mf1();
+  | }
+  | };
+  |  
+  | ...
+  | Derived d;
+  | int x;
+  |  
+  | d.mf1();	// Derived::mf1(매개변수 없는 버전)을 호출. 문제 없음
+  | d.mf1(x);	// 에러 발생! Base::mf1()은 가려져 있음
+  | // 매개변수가 있는 mf1()에 대해서도 전달 함수를 만들면 에러 발생하지 않도록 할 수 있음</pre></td></tr></table></li></ul><h1>34. 인터페이스 상속과 구현 상속의 차이를 제대로 파악하고 구별하자</h1><h3>인터페이스 상속은 구현 상속과 다릅니다. public 상속에서, 파생 클래스는 항상 기본 클래스의 인터페이스를 모두 물려받습니다.</h3><ul style="list-style-type: square;"><li><p>코드 예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="f14de336-3bcf-46b9-b700-61e318c88bf7" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>//방법1
+  | // 가상 함수의 인터페이스와 그 가상 함수의 기본 구현을 잇는 연결 관계를 끊어 버리는 것
+  | class Airplane {
+  | public:
+  | virtual void fly(const Airport&amp; destination) = 0;
+  | ...
+  | protected:
+  | void defaultFly(const Airport&amp; destination);
+  | };
+  |  
+  | void Airplane::defaultFly(const Airport&amp; destination) {
+  | 주어진 목적지로 비행기를 날려 보내는 기본 동작 원리를 가진 코드
+  | }
+  |  
+  | class ModelA: public Airplane {
+  | public:
+  | virtual void fly(const Airport&amp; destination) {
+  | defaultFly(destination);
+  | }
+  | ...
+  | };
+  |  
+  | class ModelB: public Airplane {
+  | public:
+  | virtual void fly(const Airport&amp; destination) {
+  | defaultFly(destination);
+  | }
+  | ...
+  | };
+  |  
+  | // 이제 ModelA, ModelB와 전혀 다른 방식으로 비행하는 ModelC가 자신과 맞지 않는 기본 구현을 우연찮게 물려받을 가능성은 없어짐
+  | // fly가 순수 가상 함수로 선언되어 있어서, ModelC 자신만의 버전을 재정의 하지 않고 ModelC 클래스의 인스턴스를 생성하려 들면 컴파일러가 오류를 뱉어낼 것
+  |  
+  | class ModelC: public Airplane {
+  | public:
+  | virtual void fly(const Airport&amp; destination);
+  | ...
+  | };
+  |  
+  | void Modelc::fly(const Airport&amp; destination) {
+  | 주어진 목적지로 ModelC 비행기를 날려 보내는 코드
+  | }
+  |  
+  |  
+  | // 방법 2
+  | // defaultFly함수의 구현을 순수 가상 함수 fly의 구현으로 옮기는 방법이 있습니다.
+  | class Airplane {
+  | public:
+  | virtual void fly(const Airport&amp; destination) = 0;
+  | ...
+  | };
+  |  
+  | // 순수 가상 함수의 구현
+  | void Airplane::fly(const Airport&amp; destination) {
+  | 주어진 목적지로 비행기를 날려 보내는 기본 코드
+  | }
+  |  
+  | class ModelA: public Airplane {
+  | public:
+  | virtual void fly(const Airport&amp; destination) {
+  | Airplane::fly(destination);
+  | }
+  | ...
+  | };
+  |  
+  | class ModelB: public Airplane {
+  | public:
+  | virtual void fly(const Airport&amp; destination) {
+  | Airplane::fly(destination);
+  | }
+  | ...
+  | };
+  |  
+  | class ModelC: public Airplane {
+  | public:
+  | virtual void fly(const Airport&amp; destination);
+  | ...
+  | };
+  |  
+  | void ModelC::fly(const Airport&amp; destination) {
+  | 주어진 목적지로 ModelC 비행기를 날려 보내는 코드
+  | }
+  | </pre></td></tr></table><p> </p><ul style="list-style-type: square;"><li><p>방법 2는 첫 번째 해결 방법과 거의 동일하지만, fly와 defaultFly가 하나로 합쳐지는 바람에 함수 양쪽에 각기 다른 보호 수준을 부여할 수 있는 융통성이 날아감</p><ul style="list-style-type: square;"><li><p>즉 defaultFly에 들어 있음으로써, protected 영역에 있었던 코드가 이젠 public 영역에 있게 됨</p></li></ul></li></ul></li></ul><h3>순수 가상 함수는 인터페이스 상속만을 허용합니다.</h3><ul><li><p>파생 클래스에 함수의 인터페이스만을 물려주게 된다. 파생클래스는 반드시 이 함수의 구현부를 제공해야 함</p></li></ul><h3>단순(비순수) 가상 함수는 인터페이스 상속과 더불어 기본 구현의 상속도 가능하도록 지정합니다.</h3><ul><li><p>인터페이스 뿐만 아니라 기본 구현을 물려받게 한다.</p><ul><li><p>단, 파생 클래스에서 사용자가 구현을 제공하지 않았을 경우 기본 구현을 강제로 물려받게 되므로 부작용이 발생할 수 있음</p></li><li><p>그럴 때 다음과 같이 해결 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="6cd515c2-ada6-4e70-8523-7c3e84811ba6" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class foo{
+  | public:
+  | virtual void bar() = 0;
+  | protected:
+  | void defaultBar();
+  | }</pre></td></tr></table></li></ul></li></ul><h3>비가상 함수는 인터페이스 상속과 더불어 필수 구현의 상속도 가하도록 지정합니다.</h3><ul><li><p>파생 클래스가 인터페이스와 더불어 필수적인 구현을 물려받게 한다</p></li><li><p>파생 클래스는 동작을 절대 재정의할 수 없음</p></li></ul><h1>35. 가상 함수 대신 쓸 것들도 생각해 두는 자세를 시시때때로 길러 두자</h1><h3>가상 함수 대신에 쓸 수 있는 다른 방법으로 NVI 관용구 및 전략 패턴을 들 수 있습니다. 이 중 NVI 관용구는 그 자체가 템플릿 메서드 패턴의 한 예입니다.</h3><ul><li><p>NVI 관용구(Non-Virtual Interface = 템플릿 메서드 패턴이라는 고전 디자인 패턴이지만, 이름의 템플릿과 c++의 템플릿은 무관. 그냥 NVI라고 기억할 것)</p><ul><li><p>public 비가상 함수를 구현해 호출부를 열어두고, 해당 함수에서 호출할 private 가상 함수를 만들어 파생 클래스가 이를 재정의</p><ul><li><p>...상속받은 private 가상 함수를 파생 클래스가 재정의할 수 있다! </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="2ca0e0c7-3eb5-4846-b78e-37d8d1c66a2e" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class GameCharacter {
+  | public:
+  | int healthValue(void) const { // 파생 클래스는 이제 이 함수를 재정의할 수 없음 (항목 36 참고)
+  | ... // 사전 동작 수행
+  | int retVal = doHealthValue(); // 실제 동작 수행
+  | ... // 사후 동작 수행
+  | return retVal;
+  | }
+  | ...
+  | private:
+  | virtual int doHealthValue(void) const { // 파생 클래스는 이 함수를 재정의할 수 있음
+  | ... // 캐릭터 체력치 계산
+  | }
+  | };
+  |  
+  | // 가상 함수가 엄격하게 private일 필요는 없으나, protected나 public으로 선언된다면 NVI 관용구를 쓰는 의미가 없어짐</pre></td></tr></table></li></ul></li></ul></li><li><p>가상 함수를 함수 데이터 포인터 대체</p><ul><li><p>클래스가 함수 포인터를 가지며 이 함수 포인터 멤버에 원하는 비 멤버 함수를 설정할 수 있다. </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="25a1c868-3278-49d1-a9b2-772ba6253dfb" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>// 캐릭터의 체력치 계산이 굳이 어떤 캐릭터의 일부일 필요는 없다!
+  | class GameCharacter;         // 전방 선언
+  |  
+  | // 체력치 계산에 대한 기본 알고리즘을 구현한 함수
+  | int defaultHealthCalc(const GameCharacter&amp; gc);
+  |  
+  | class GameCharacter {
+  | public:
+  | typedef int(*HealthCalcFunc)(const GameCharacter&amp;);
+  |  
+  | explicit GameCharacter(HealthCalcFunc hcf = defaultHealthCalc) : healthFunc(hcf) {}
+  |  
+  | int healthValue(void) const {
+  | return healthFunc(*this);
+  | }
+  | ...
+  | private:
+  | HealthCalcFunc healthFunc;
+  | };
+  |  
+  | // GameCharacter 클래스 계통에 가상 함수를 심는 방법과 비교하면, 좀 더 융통성을 갖고 있음
+  |  
+  | // 1. 같은 캐릭터 타입으로부터 만들어진 객체(인스턴스)들도 체력치 계산 함수를 각각 다르게 가질 수 있음
+  | class EvilBadGuy: public GameCharacter {
+  | public:
+  | explicit EvilBadGuy(HealthCalcFunc hcf = defaultHealthCalc)
+  | : GameCharacter(hcf) {
+  | ...
+  | }
+  | ...
+  | };
+  |  
+  | // 다른 동작 원리로 구현된 체력치 계산 함수들
+  | int loseHealthQuickly(const GameCharacter&amp;);
+  | int loseHealthSlowly(const GameCharacter&amp;);
+  |  
+  | // 같은 타입인데도 체력치 변화가 다르게 나오는 캐릭터들
+  | EvilBadGuy ebg1(loseHealthQuickly);
+  | EvilBadGuy ebg2(loseHealthSlowly);
+  |  
+  | // 2. 게임이 실행되는 도중에 특정 캐릭터에 대한 체력치 계산 함수를 바꿀 수 있다
+  | // 예를 들어 GameCharacter 클래스에서 setHealthCalculator라는 멤버 함수를 제공하고 있다면 이를 통해 현재 쓰이는 체력치 계산 함수의 교체가 가능해지는 것
+  |  
+  | </pre></td></tr></table></li></ul></li><li><p>가상 함수를 tr1::function(std::function)데이터 멤버로 대체</p><ul><li><p>함수 포인터를 std::function으로 대체해 다양한 융통성을 얻어낼 수 있다 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="c6f0add6-785c-40f8-985c-b588ed1a3de8" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class GameCharacter;							// 전과 동일
+  | int defaultHealthCalc(const GameCharacter&amp; gc);	// 전과 동일
+  |  
+  | class GameCharacter {
+  | public:
+  | // HealthCalcFunc는 함수호출성 객체로써, GameCharacter와 호환되는 어떤 것이든 넘겨받아서 호출될 수 있으며 int와 호환되는 모든 타입의 객체를 반환
+  | typedef std::tr1::function&lt;int (const GameCharacter&amp;)> HealthCalcFunc;
+  | explicit GameCharacter(HealthCalcFunc hcf = defaultHealthCalc) : healthFunc(hcf) {}
+  |  
+  | int healthValue(void) const {
+  | return healthFunc(*this);
+  | }
+  | ...
+  | private:
+  | HealthCalcFunc healthFunc;
+  | };
+  |  
+  | // 함수 포인터를 사용한 것과 크게 다를 것은 없다
+  | // 다른 점이 있다면 좀더 "일반화된" 함수포인터를 사용했다는 것
+  |  
+  | // 덕분에 사용자 쪽에선 체력치 계산 함수의 융통성이 매우 커짐
+  |  
+  | // 반환 타입이 int와 호환되기만 하면 됨
+  | short calcHealth(const GameCharacter&amp;);
+  |  
+  | // 체력치 계산용 함수 객체를 만들기 위한 클래스
+  | struct HealthCalculator {
+  | int operator()(const GameCharacter&amp;) const {
+  | ...
+  | }
+  | };
+  |  
+  | class GameLevel {
+  | public:
+  | // 반환 타입이 int와 호환되기만 하면 된다
+  | float health(const GameCharacter&amp;) const;
+  | ...
+  | };
+  |  
+  | // 바로 이전의 예제 코드에 나온 것과 동일
+  | class EvilBadGuy: public GameCharacter {
+  | ...
+  | };
+  |  
+  | // 또 하나의 캐릭터 타입.
+  | // 생성자는 EvilBadGuy와 똑같다고 가정
+  | class EyeCandyCharacter: public GameCharacter {
+  | ...
+  | };
+  |  
+  | // 체력치 계산을 위한 함수를 사용하는 캐릭터
+  | EvilBadGuy ebg1(calcHealth);
+  |  
+  | // 체력치 계산을 위한 함수를 사용하는 캐릭터
+  | EyeCandyCharacter eccl(HealthCalculator());
+  |  
+  | GameLevel currentLevel;
+  | ...
+  | // 체력치 계산을 위한 멤버 함수를 사용하는 캐릭터
+  | EvilBadGuy ebg2(
+  | std::tr1::bind(&amp;GameLevel::health, currentLevel, _1)
+  | );
+  |  
+  | </pre></td></tr></table></li></ul></li><li><p>고전적 전략 패턴</p><ul><li><p>한쪽 클래스의 가상 함수를 다른 계층의 가상 함수로 대체하는 전통적 패턴 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="8dc19628-4466-43e5-87b7-a1158ac4b8a7" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>// ※ "고전적인" 전략 패턴?
+  | // 체력치 계산 함수를 나타내는 클래스 계통을 아예 따로 만들고, 실제 체력치 계산 함수는 이 클래스 계통의 가상 멤버 함수로 만드는 것
+  |  
+  | class GameCharacter;    // 전방 선언
+  | class HealthCalcFunc {
+  | public:
+  | ...
+  | virtual int calc(const GameCharacter&amp; gc) const {
+  | ...
+  | }
+  | ...
+  | };
+  |  
+  | HealthCalcFunc defaultHealthCalc;
+  |  
+  | class GameCharacter {
+  | public:
+  | explicit GameCharacter(HealthCalcFunc *phcf = &amp;defaultHealthCalc)
+  | : pHealthCalc(phcf)
+  | {}
+  |  
+  | int healthValue(void) const {
+  | return pHealthCalc->calc(*this);
+  | }
+  | ...
+  | private:
+  | HealthCalcFunc *pHealthCalc;
+  | };
+  |  
+  | </pre></td></tr></table></li></ul></li><li>위 패턴들이 있다는 것을 기억해두고, 가상 함수 쓸 때 한 번 씩 다시 들여다 보자...</li></ul><h1>36. 상속받은 비가상 함수를 파생 클래스에서 재정의하는 것은 절대 금물!</h1><h3>비가상 함수는 정적 바인딩되고, 가상 함수는 동적 바인딩 된다.</h3><ul><li><p>예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="84a62e6c-c44b-4270-a04a-d3aa2fa40145" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class B {
+  | public:
+  | void mf();
+  | ...
+  | };
+  |  
+  | class D: public B {
+  | public:
+  | void mf();	// B::mf를 가려버린다
+  | ...
+  | };
+  |  
+  | pB->mf();	// B::mf를 호출
+  | pD->mf();	// D::mf를 호출</pre></td></tr></table></li></ul><ul style="list-style-type: square;"><li style="list-style-type: none;background-image: none;"><ul style="list-style-type: square;"><li>재정의한다면 &quot;클래스D는 클래스B의 일종이다&quot;라는 상속의 명제가 틀려버리게 됨<ul style="list-style-type: square;"><li>따라서 비가상 함수를 파생 클래스에서 재정의하지 말 것</li><li>선택할 것<br /><ul style="list-style-type: square;"><li>재정의 하지 않고 B::mf를 호출 시키던지</li><li>mf()를 가상함수로 만들던지</li></ul></li></ul></li><li>항목 7 + 항목 5도 다시 기억해볼 것<ul style="list-style-type: square;"><li><strong>항목 7 : 다형성을 부여한 기본 클래스의 소멸자는 반드시 가상 함수로 만들어 두어야 한다</strong></li><li><strong>항목 5 : 소멸자는 사용자가 선언하지 않으면 컴파일러가 자동으로 만들어 준다<br /></strong><strong>=&gt; 항목 36의 문제 발생</strong></li></ul></li></ul></li></ul><p> </p><h1>37. 어떤 함수에 대해서도 상속받은 기본 매개변수 값은 절대로 재정의하지 말자</h1><h3>상속받은 기본 매개변수(디폴트 매개변수) 값은 절대로 재정의해서는 안 됩니다. 왜냐하면 기본 매개변수 값은 정적으로 바인딩되는 반면, 가상 함수(여러분이 오버라이드할 수 있는 유일한 함수이죠)는 동적으로 바인딩되기 때문입니다.</h3><ul><li><p>문제가 되는 코드 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="3cdf9d68-d214-4730-afce-fa59173c0a38" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Shape {
+  | public:
+  | enum ShapeColor { Red, Green, Blue };
+  |  
+  | virtual void draw(ShapeColor color = Red) const = 0;
+  | ...
+  | };
+  |  
+  | class Rectangle: public Shape {
+  | public:
+  | virtual void draw(ShapeColor color = Red) const;
+  | ...
+  | };
+  |  
+  | // Shape 클래스에서 기본 매개변수 값이
+  | // 변하기라도 해 보세요. 이 값을
+  | // 반복하고 있는 파생 클래스는
+  | // 모두 그 값을 바꿔야 할 것입니다.
+  |  
+  | </pre></td></tr></table><p> </p><ul><li>문제점<ul><li><strong>코드 중복</strong> 뿐 아니라</li><li><strong>의존성</strong>까지 걸려있음<br /><ul><li>Shape클래스에서 ShapeColor color = Red가 Green으로 바뀐다면?</li><li>파생 클래스도 똑같이 해줘야 함</li></ul></li></ul></li></ul></li><li><p>비가상 인터페이스 관용구(<strong>NVI 관용구</strong>)로 해결하는 코드 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="6c7515ce-e526-4f22-b8b0-3927fbfceda3" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Shape {
+  | public:
+  | enum ShapeColor { Red, Green, Blue };
+  | void draw(ShapeColor color = Red) const {	// 이제는 비가상 함수
+  | doDraw(color);							// 가상 함수를 호출
+  | }
+  | ...
+  |  
+  | private:
+  | virtual void doDraw(ShapeColor color) const = 0;	// 진짜 작업은 이 함수에서
+  | };
+  |  
+  | class Rectangle: public Shape {
+  | public:
+  | ...
+  | private:
+  | virtual void doDraw(ShapeColor color) const;	// 기본 매개변수 값이 없다!
+  | ...
+  | };
+  |  
+  | </pre></td></tr></table></li></ul><h1>38. &quot;has-a(...는 ...를 가짐)&quot; 혹은 &quot;is-implemented-in-terms-of(...는 ...를 써서 구현됨)&quot;를 모형화할 때는 객체 합성을 사용하자</h1><h3>객체 합성(composition)의 의미는 public 상속이 가진 의미와 완전히 다릅니다.</h3><ul><li><p>public 상속</p><ul><li>is-a (...는 ...의 일종)</li></ul></li><li>반면 객체 합성은 하단 참조</li></ul><h3>응용 영역에서 객체 합성의 의미는 has-a(...는 ...를 가짐)입니다. 구현 영역에서는 is-implemented-in-terms-of(...는 ...를 써서 구현됨)의 의미를 갖습니다.</h3><ul><li><p>has-a 예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="d34144a6-0a7e-4702-af7d-b0b627829e3b" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Address { ... };
+  | class PhoneNumber { ... };
+  | class Person {
+  | public:
+  | ...
+  | private:
+  | std::string name;
+  | Address address;
+  | PhoneNumber voiceNumber;
+  | PhoneNumber faxNumber;
+  | };</pre></td></tr></table></li><li><p>is-implremented-in-terms-of 예시 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="33ca2c9c-a390-4eb6-befd-2e5e0992442c" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>template&lt;typename T>
+  | bool Set&lt;T>::member(const T&amp; item) const {
+  | return std::find(rep.begin(), rep.end(), item) != rep.end();
+  | }
+  |  
+  | template&lt;typename T>
+  | void Set&lt;T>::insert(const T&amp; item) {
+  | if (!member(item)) rep.push_back(item);
+  | }
+  |  
+  | template&lt;typename T>
+  | void Set&lt;T>::remove(const T&amp; item) {
+  | typename std::list&lt;T>::iterator it = std::find(rep.begin(), rep.end(), item); // typename은 항목 42 참조
+  |  
+  | if (it != rep.end()) rep.erase(it);
+  | }
+  |  
+  | template&lt;typename T>
+  | std::size_t Set&lt;T>::size() const {
+  | return rep.size();
+  | } </pre></td></tr></table><p> </p><ul><li>is-a와 구분해서 생각할 것<ul><li><strong>public 상속을 써야할 때 vs 객체 합성을 써야할 때</strong><ul><li>그럼 private 상속은? 항목 39 참조</li></ul></li></ul></li></ul></li></ul><h1>39. private 상속은 심사숙고해서 구사하자</h1><h3>private 상속의 의미는 is-implemented-in-terms-of(...는 ...를 써서 구현됨)입니다. 대개 객체 합성과 비교해서 쓰이는 분야가 많지는 않지만, 파생 클래스 쪽에서 기본 클래스의 protected 멤버에 접근해야 할 경우 혹은 상속받은 가상 함수를 재정의해야 할 경우에는 private 상속이 나름대로 의미가 있습니다.</h3><ul><li><p><span style="color: rgb(32,31,32);"><span style="color: rgb(32,31,32);">가급적이면  private 상속보다는 객체 합성을 쓰되, 꼭 필요한 경우에만 prviate 상속을 써야 한다</span></span></p></li><li><p><span style="color: rgb(32,31,32);">private 상속을 쓴 경우 </span></p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="dc838506-be57-4e45-8a61-565f0139ea3b" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Timer {
+  | public:
+  | explicit Timer(int tickFrequency);
+  |  
+  | virtual void onTick(void) const;    // 일정 시간이 경과할 때마다 자동으로 호출
+  | ...
+  | };
+  |  
+  | class Widget: private Timer {
+  | private:
+  | virtual void onTick(void) const;    // Widget 사용 자료 등을 수집
+  | ...
+  | };</pre></td></tr></table><p> </p><ul><li>그러나 다음처럼 private를 사용하지 않을 수도 있다</li></ul></li><li><p><span style="color: rgb(32,31,32);">private 상속을 피하는 방법</span></p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="da741dd1-04cf-4749-8f4c-3305c677bbcb" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class Timer {
+  | public:
+  | explicit Timer(int tickFrequency);
+  |  
+  | virtual void onTick(void) const;    // 일정 시간이 경과할 때마다 자동으로 호출
+  | ...
+  | };
+  |  
+  | class Widget {
+  | private:
+  | class WidgetTimer: public Timer {
+  | public:
+  | virtual void onTick(void) const;
+  | ...
+  | };
+  |  
+  | WidgetTimer timer;
+  | };</pre></td></tr></table><p> </p><ul><li>private 상속을 피한 이유<ul><li>Widget 클래스를 설계하는 데 있어서 파생은 가능하게 하되, 파생 클래스에서 onTick을 재정의할 수 없도록 설계 차원에서 막을 수 있음</li><li>Widget의 컴파일 의존성을 최소화<ul><li>Widget이 Timer에서 파생된 상태라면, Widget이 컴파일될 때 Timer의 정의도 끌어올 수 있어야 하기 때문에, Timer.h 같은 헤더를 #include 해야 할지도 모름</li><li>위 코드처럼 WidgetTimer의 정의를 Widget으로부터 빼내고 Widget이 WidgetTimer 객체에 대한 포인터만 갖도록 만들어 두면, WidgetTimer 클래스를 간단히 선언하는 것으로 컴파일 의존성 회피</li></ul></li></ul></li></ul></li></ul><div><span style="color: rgb(32,31,32);"><span style="color: rgb(32,31,32);"> </span></span><h3>객체 합성과 달리, private 상속은 공백 기본 클래스 최적화(EBO)를 활성화시킬 수 있습니다.이 점은 객체 크기를 가지고 고민하는 라이브러리 개발자에게 꽤 매력적인 특징이 되기도 합니다.</h3><span style="color: rgb(32,31,32);"><span style="color: rgb(32,31,32);"> </span></span><ul><li>공백 클래스(empty class)?<ul><li>비정적 데이터 멤버, 가상 멤버 함수, 가상 기본 클래스를 모두 갖고 있지 않은 클래스</li><li><p>대부분의 경우 크기는 sizeof(char)</p><ul><li><p>공백 클래스는 개념적으로는 메모리 공간을 차지하지 않아야 하지만, C++에는 &quot;독립 구조의 객체는 반드시 크기가 0을 넘어야 하므로...</p></li></ul></li></ul></li><li><p>가급적이면  private 상속보다는 객체 합성을 쓰되, 꼭 필요한 경우에만 prviate 상속을 써야 한다 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="220a9459-aaa1-4fc6-b6a2-a5a587e6e14b" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>// sizeof(HoldsAnInt) > sizeof(int)와 같은 상황이 발생
+  | class Empty {};
+  | class HoldsAnInt {
+  | private:
+  | int x;
+  | Empty e; // 특히 공백 클래스가 멤버로 선언된 경우 바이트 정렬에 의해 sizeof(char) 보다 큰 공간을 차지하게 될 수도 있음
+  | };
+  |  
+  | // 위 상황을 private 상속으로 해결 가능
+  |  
+  | class HoldsAnInt: private Empty { // Empty 클래스가 전혀 메모리를 차지하지 않게 됨
+  | private:
+  | int x;
+  | };
+  |  
+  | // 즉, sizeof(HoldsAnInt) == sizeof(int) 가 성립
+  | // 이를 "공백 기본 클래스 최적화 (empty base optimization: EBO)"라고 함</pre></td></tr></table><p> </p><ul><li><p>단, 이러한 최적화는 단일 상속에서만 적용되고, 다중 상속에서는 적용되지 않는다</p></li></ul></li></ul></div><h1>40. 다중 상속은 심사숙고해서 사용하자</h1><h3>다중 상속은 단일 상속보다 확실히 복잡합니다. 새로운 모호성 문제를 일으킬 뿐만 아니라 가상 상속이 필요해질 수도 있습니다.</h3><ul><li><p>둘 이상의 기본 클래스에서 같은 이름을 상속 받으면, 모호성이 생겨 버린다</p></li><li>같은 클래스로부터 상속된 두 클래스를 다중 상속하게 되면, 데이터 멤버가 중복 생성된다<ul><li><p>가상상속으로 해결 </p><table class="wysiwyg-macro" data-macro-name="code" data-macro-id="c53663e9-6e57-471d-9047-528d9e497ceb" data-macro-schema-version="1" style="background-image: url(/plugins/servlet/confluence/placeholder/macro-heading?definition=e2NvZGV9&amp;locale=en_GB&amp;version=2); background-repeat: no-repeat;" data-macro-body-type="PLAIN_TEXT"><tr><td class="wysiwyg-macro-body"><pre>class File { ... };
+  | class InputFile : virtual public File { ... };
+  | class OutputFile : virtual public File { ... };
+  | class IOFile : public InputFile, public OutputFile { ... };</pre></td></tr></table></li></ul></li></ul><h3>가상 상속을 쓰면 크기 비용, 속도 비용이 늘어나며, 초기화 및 대입 연산의 복잡도가 커집니다. 따라서 가상 기본 클래스에는 데이터를 두지 않는 것이 현실적으로 가장 실용적입니다.</h3><ul><li><p>가상 기본 클래스는 최대한 사용하지 말 것</p></li><li>기존의 클래스 계통에 파생 클래스를 새로 추가할 때, 그 파생 클래스가 가상 기본 클래스의 초기화를 하도록 구현할 것</li></ul><h3>다중 상속을 적법하게 쓸 수 있는 경우가 있습니다. 여러 시나리오 중 하나는, 인터페이스 클래스로부터 public 상속을 시킴과 동시에 구현을 돕는 클래스로부터 private 상속을 시키는 것입니다.</h3><p> </p>
+<p>&nbsp;</p>
 <!--EndFragment-->
 </body>
 </html>
